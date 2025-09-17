@@ -1,5 +1,5 @@
-import React, {useState} from 'react'
-
+import React, {useState} from "react";
+import { registerUser } from "../../services/authAPI";
 
 interface FormData {
     firstName: string,
@@ -20,12 +20,14 @@ const RegisterNew = () => {
         confirmPassword:"",
     });
 
+    const [errors, setErrors] = useState<Partial<FormData>>({});
+    const [message, setMessage] = useState("");
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const {name, value} = e.target;
         setFormData({...formData, [name]: value})
     };
 
-    const [errors, setErrors] = useState<Partial<FormData>>({});
     
     const validate = (): boolean => {
         const newErrors: Partial<FormData> = {};
@@ -38,25 +40,38 @@ const RegisterNew = () => {
         else if (formData.password.length < 6) newErrors.password = "Password must be at least 6 characters";
         if (!formData.confirmPassword) newErrors.confirmPassword = "Confirm Password is required";
         else if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = "Passwords do not match";
+        
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };    
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (validate()) {
-            console.log("Form submitted successfully:", formData);
-            alert("Registration successful!");
-            setFormData({
-                firstName:"",
-                lastName:"",
-                email:"",
-                gender:"",
-                password:"",
-                confirmPassword:"",
-            });
+            console.log("Submitting payload:", formData);
+            try { 
+                const { confirmPassword, ...payload } = formData;
+
+                const response = await registerUser(payload);
+
+                alert(response.data.message || "Registration successful!");
+                setMessage("Registration successful!");
+                
+                setFormData({
+                    firstName:"",
+                    lastName:"",
+                    email:"",
+                    gender:"",
+                    password:"",
+                    confirmPassword:"",
+                });
+            } catch (error) {
+                alert("Registration failed. Please try again.");
+                setMessage("Registration failed");
+            }
         }
     };
+
 
     return (
         <div style={{ maxWidth: "400px", margin: "auto", padding: "20px", border: "1px solid #ccc", borderRadius: "5px" }}>
