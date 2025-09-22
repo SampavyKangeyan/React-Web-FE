@@ -5,7 +5,7 @@ export interface RegisterPayload {
     lastName: string;
     email: string;
     gender: string;
-    password: string;
+    // password: string;
 }
 export interface RegisterResponse {
     message: string;
